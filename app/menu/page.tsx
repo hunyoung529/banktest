@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
@@ -8,11 +8,8 @@ import { Home, PieChart, ShoppingBag, Gift, Search, Menu } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { RestrictedModal } from '@/components/restricted-modal';
-import { FdsWarningModal } from '@/components/fds-warning-modal';
 import {
   getAppMode,
-  isAdminUnlocked,
-  isFdsWarningEnabled,
   isRestrictedMode,
   setAdminUnlocked,
   setAppMode,
@@ -29,12 +26,27 @@ export default function MenuPage() {
   const [passwordError, setPasswordError] = useState(false);
   const [unlocked, setUnlocked] = useState(false);
   const [restrictedModalOpen, setRestrictedModalOpen] = useState(false);
-  const [fdsModalOpen, setFdsModalOpen] = useState(false);
   const [appMode, setAppModeState] = useState<AppMode>('v1');
+  const ideaTapCountRef = useRef(0);
+  const ideaTapTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     setAppModeState(getAppMode());
+    setAdminUnlocked(false);
+    return () => {
+      if (ideaTapTimerRef.current !== null) {
+        window.clearTimeout(ideaTapTimerRef.current);
+      }
+    };
   }, []);
+
+  function resetIdeaTapCount() {
+    ideaTapCountRef.current = 0;
+    if (ideaTapTimerRef.current !== null) {
+      window.clearTimeout(ideaTapTimerRef.current);
+      ideaTapTimerRef.current = null;
+    }
+  }
 
   function handleSelectMode(mode: AppMode) {
     setAppMode(mode);
@@ -42,10 +54,9 @@ export default function MenuPage() {
   }
 
   const handleTransferClick = () => {
+    resetIdeaTapCount();
     if (isRestrictedMode()) {
       setRestrictedModalOpen(true);
-    } else if (isFdsWarningEnabled()) {
-      setFdsModalOpen(true);
     } else {
       router.push('/transfer');
     }
@@ -66,17 +77,32 @@ export default function MenuPage() {
   );
 
   function handleUnavailableClick() {
+    resetIdeaTapCount();
     setView('loading');
     window.setTimeout(() => {
       setView('error');
     }, 900);
   }
 
-  useEffect(() => {
-    setUnlocked(isAdminUnlocked());
-  }, []);
+  function handleIdeaClick() {
+    ideaTapCountRef.current += 1;
+    if (ideaTapTimerRef.current !== null) {
+      window.clearTimeout(ideaTapTimerRef.current);
+    }
+    if (ideaTapCountRef.current >= 5) {
+      resetIdeaTapCount();
+      handleOpenSettings();
+      return;
+    }
+    ideaTapTimerRef.current = window.setTimeout(() => {
+      ideaTapCountRef.current = 0;
+      ideaTapTimerRef.current = null;
+    }, 2500);
+  }
 
   function handleOpenSettings() {
+    setAdminUnlocked(false);
+    setUnlocked(false);
     setPassword('');
     setPasswordError(false);
     setAppModeState(getAppMode());
@@ -85,7 +111,6 @@ export default function MenuPage() {
 
   function handleSubmitPassword() {
     if (password === '58326248') {
-      setAdminUnlocked(true);
       setUnlocked(true);
       setPassword('');
       setPasswordError(false);
@@ -97,6 +122,8 @@ export default function MenuPage() {
 
   function handleSettingsOpenChange(nextOpen: boolean) {
     if (!nextOpen) {
+      setAdminUnlocked(false);
+      setUnlocked(false);
       setPassword('');
       setPasswordError(false);
     }
@@ -137,7 +164,7 @@ export default function MenuPage() {
           <div className="text-[22px] font-bold text-text-primary leading-tight">
             정훈영님 <span className="font-bold">&gt;</span>
           </div>
-          <button type="button" className="text-sm font-semibold text-brand" onClick={handleOpenSettings}>
+          <button type="button" className="text-sm font-semibold text-brand" onClick={handleUnavailableClick}>
             설정/인증
           </button>
         </div>
@@ -217,9 +244,9 @@ export default function MenuPage() {
               );
             }
 
-            if (m.id === 'settings') {
+            if (m.id === 'idea') {
               return (
-                <button key={m.id} type="button" onClick={handleOpenSettings} className={common}>
+                <button key={m.id} type="button" onClick={handleIdeaClick} className={common}>
                   {m.label}
                 </button>
               );
@@ -281,37 +308,29 @@ export default function MenuPage() {
                   style={appMode === 'v1' ? { backgroundColor: 'rgb(25,118,243)', color: 'rgb(255,255,255)' } : undefined}
                   onClick={() => handleSelectMode('v1')}
                 >
-                  {appMode === 'v1' ? '버전 1 (기본 적용중)' : '버전 1'}
+                  {appMode === 'v1' ? '버전 1 (기본 적용중)' : '버전 1 (기본)'}
                 </Button>
                 <Button
                   type="button"
-                  variant={appMode === 'v2' ? 'default' : 'outline'}
+                  variant={appMode === 'restricted' ? 'default' : 'outline'}
                   className="h-11 rounded-xl text-xs font-semibold"
-                  style={appMode === 'v2' ? { backgroundColor: 'rgb(25,118,243)', color: 'rgb(255,255,255)' } : undefined}
-                  onClick={() => handleSelectMode('v2')}
+                  style={appMode === 'restricted' ? { backgroundColor: 'rgb(225, 29, 72)', color: 'rgb(255,255,255)' } : undefined}
+                  onClick={() => handleSelectMode('restricted')}
                 >
-                  {appMode === 'v2' ? '버전 2 (기본 적용중)' : '버전 2'}
+                  {appMode === 'restricted' ? '지급정지 버전 (적용중)' : '지급정지 버전'}
                 </Button>
               </div>
-              <Button
-                type="button"
-                variant={appMode === 'restricted' ? 'default' : 'outline'}
-                className="w-full h-10 rounded-xl text-xs font-semibold"
-                style={appMode === 'restricted' ? { backgroundColor: 'rgb(225, 29, 72)', color: 'rgb(255,255,255)' } : undefined}
-                onClick={() => handleSelectMode('restricted')}
-              >
-                {appMode === 'restricted' ? '지급정지 버전 (기본 적용중)' : '지급정지 버전'}
-              </Button>
               <div className="text-xs text-text-secondary text-center">
-                {appMode === 'v1' && '현재 기본: [버전 1 · 7천만원 / 48시간 정지 미적용]'}
-                {appMode === 'v2' && '현재 기본: [버전 2 · 7천만원 / 48시간 고액출금정지 적용]'}
-                {appMode === 'restricted' && '현재 기본: [지급정지 버전 · 사고신고 계좌 팝업 표출]'}
+                {appMode === 'v1' && '현재: [버전 1 · 정상 이체 가능 (기본)]'}
+                {appMode === 'restricted' && '현재: [지급정지 버전 · 사고신고 계좌 팝업 표출]'}
               </div>
 
               <div className="pt-2 border-t border-line">
                 <Button
                   className="w-full h-11 rounded-xl text-sm font-semibold bg-gray-800 text-white"
                   onClick={() => {
+                    setAdminUnlocked(true);
+                    setUnlocked(false);
                     setSettingsOpen(false);
                     router.push('/admin');
                   }}
@@ -360,12 +379,6 @@ export default function MenuPage() {
 
       {/* Restricted Modal */}
       <RestrictedModal open={restrictedModalOpen} onOpenChange={setRestrictedModalOpen} />
-      {/* FDS Warning Modal */}
-      <FdsWarningModal
-        open={fdsModalOpen}
-        onOpenChange={setFdsModalOpen}
-        onConfirm={() => router.push('/transfer')}
-      />
     </div>
   );
 }

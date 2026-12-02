@@ -8,7 +8,6 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { RestrictedModal } from '@/components/restricted-modal';
-import { FdsWarningModal } from '@/components/fds-warning-modal';
 import Link from 'next/link';
 import Image from 'next/image';
 import {
@@ -22,14 +21,13 @@ import {
   Copy,
   ShoppingBag,
 } from 'lucide-react';
-import { getComputedBalanceByAccountId, isFdsWarningEnabled, isRestrictedMode, subscribeAppModeChange } from '@/lib/account-data';
+import { getComputedBalanceByAccountId, isRestrictedMode, subscribeAppModeChange } from '@/lib/account-data';
 
 export default function Home() {
   const router = useRouter();
   const { open, setOpen, never, setNever } = usePromo();
   const [loading, setLoading] = useState(false);
   const [restrictedModalOpen, setRestrictedModalOpen] = useState(false);
-  const [fdsModalOpen, setFdsModalOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
   const [mainBalance, setMainBalance] = useState<number>(0);
 
@@ -46,8 +44,6 @@ export default function Home() {
     if (e) e.preventDefault();
     if (isRestrictedMode()) {
       setRestrictedModalOpen(true);
-    } else if (isFdsWarningEnabled()) {
-      setFdsModalOpen(true);
     } else {
       router.push('/transfer');
     }
@@ -320,12 +316,6 @@ export default function Home() {
       )}
       {/* Restricted Modal */}
       <RestrictedModal open={restrictedModalOpen} onOpenChange={setRestrictedModalOpen} />
-      {/* FDS Warning Modal */}
-      <FdsWarningModal
-        open={fdsModalOpen}
-        onOpenChange={setFdsModalOpen}
-        onConfirm={() => router.push('/transfer')}
-      />
     </div>
   );
 }

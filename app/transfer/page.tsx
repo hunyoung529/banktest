@@ -59,6 +59,7 @@ export default function TransferPage() {
   // 2단계 (금액 입력)
   const [amountStr, setAmountStr] = useState('');
   const [balance, setBalance] = useState<number>(() => getComputedBalanceByAccountId('1', 'v1'));
+  const isDailyLimitExceeded = Number(amountStr) >= 1;
 
   // 메모 고정값: 내통장메모 '전효빈', 받는분메모 '정훈영'
   const recipientMemo = '정훈영';
@@ -129,7 +130,7 @@ export default function TransferPage() {
     if (key === 'back') {
       setAmountStr((prev) => prev.slice(0, -1));
     } else if (key === 'done') {
-      if (!amountStr || Number(amountStr) === 0) return;
+      if (!amountStr || Number(amountStr) === 0 || isDailyLimitExceeded) return;
       if (Number(amountStr) > balance) {
         alert('잔액이 부족합니다.');
         return;
@@ -319,13 +320,24 @@ export default function TransferPage() {
                 </div>
               </div>
 
-              <div className="min-h-[60px] flex items-center justify-center border-b border-gray-100 py-4 mb-6">
-                {amountStr ? (
-                  <div className="text-3xl font-bold text-text-primary">
-                    {formatAmountDisplay(amountStr)} <span className="text-xl font-semibold text-gray-600">원</span>
+              <div className="mb-6">
+                <div
+                  className={`min-h-[60px] flex items-center justify-center border-b py-4 ${
+                    isDailyLimitExceeded ? 'border-red-500' : 'border-gray-100'
+                  }`}
+                >
+                  {amountStr ? (
+                    <div className="text-3xl font-bold text-text-primary">
+                      {formatAmountDisplay(amountStr)} <span className="text-xl font-semibold text-gray-600">원</span>
+                    </div>
+                  ) : (
+                    <div className="text-xl text-gray-300">금액을 입력하세요</div>
+                  )}
+                </div>
+                {isDailyLimitExceeded && (
+                  <div className="mt-2 text-center text-sm font-semibold text-red-500">
+                    금일이체한도 초과
                   </div>
-                ) : (
-                  <div className="text-xl text-gray-300">금액을 입력하세요</div>
                 )}
               </div>
 
@@ -600,9 +612,9 @@ export default function TransferPage() {
               type="button"
               onClick={() => handleKeyPressStep2('done')}
               className={`h-12 flex items-center justify-center text-base font-bold rounded-xl transition ${
-                amountStr ? 'text-brand' : 'text-gray-300 pointer-events-none'
+                amountStr && !isDailyLimitExceeded ? 'text-brand' : 'text-gray-300 pointer-events-none'
               }`}
-              style={amountStr ? { color: 'rgb(25,118,243)' } : undefined}
+              style={amountStr && !isDailyLimitExceeded ? { color: 'rgb(25,118,243)' } : undefined}
             >
               완료
             </button>

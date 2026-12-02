@@ -60,18 +60,7 @@ const TX_OVERRIDE_PREFIX = "tx_override_";
 const APP_MODE_KEY = "banktest_app_mode";
 const RESTRICTED_MODE_KEY = "banktest_restricted_mode";
 
-export type AppMode = "v1" | "v2" | "restricted";
-
-/** 버전 2 전용 7천만원(1,000만원 x 7건) 입금 거래 ID */
-const V2_SEVENTY_MILLION_TX_IDS = new Set<string>([
-  "unres-1-20261126-180859",
-  "unres-1-20261126-180840",
-  "unres-1-20261125-012541",
-  "unres-1-20261125-012523",
-  "unres-1-20261125-012503-2",
-  "unres-1-20261125-012503-1",
-  "unres-1-20261125-012414",
-]);
+export type AppMode = "v1" | "restricted";
 
 /** 전체 계좌 목록 - 입출금 3개 + 예적금 1개(청년 주택드림) */
 export const ACCOUNTS: Account[] = [
@@ -129,15 +118,22 @@ export const ACCOUNTS: Account[] = [
 ];
 
 export const UNRESTRICTED_TRANSACTIONS_ACCOUNT_1: Transaction[] = [
+  { id: 'unres-1-20261202-153558', date: '2026.12.02', time: '15:35:58', channel: 'PB 타행이체', recipient: 'Seo DongYe', type: '입금', amount: 95688000 },
+  { id: 'unres-1-20261202-100939', date: '2026.12.02', time: '10:09:39', channel: '모바일', recipient: '전효빈', type: '출금', amount: 70000000 },
+  { id: 'unres-1-20261201-160505', date: '2026.12.01', time: '16:05:05', channel: '펌뱅킹 이체', recipient: '잇존어패럴', type: '출금', amount: 55300 },
+  { id: 'unres-1-20261201-160101', date: '2026.12.01', time: '16:01:01', channel: '모바일', recipient: '전효빈', type: '입금', amount: 55500 },
+  { id: 'unres-1-20261128-203621', date: '2026.11.28', time: '20:36:21', channel: '체크카드', recipient: '수봉이네', type: '출금', amount: 12000 },
   { id: 'unres-1-20261126-180859', date: '2026.11.26', time: '18:08:59', channel: '모바일', recipient: '전효빈', type: '입금', amount: 10000000 },
   { id: 'unres-1-20261126-180840', date: '2026.11.26', time: '18:08:40', channel: '모바일', recipient: '전효빈', type: '입금', amount: 10000000 },
+  { id: 'unres-1-20261126-180101', date: '2026.11.26', time: '18:01:01', channel: '모바일', recipient: '전효빈', type: '출금', amount: 100000 },
   { id: 'unres-1-20261125-192333', date: '2026.11.25', time: '19:23:33', channel: '모바일', recipient: '배달의민족', type: '출금', amount: 24500 },
   { id: 'unres-1-20261125-120311', date: '2026.11.25', time: '12:03:11', channel: '타행모바일뱅킹', recipient: '마켓컬리', type: '입금', amount: 112350 },
   { id: 'unres-1-20261125-012541', date: '2026.11.25', time: '01:25:41', channel: '모바일', recipient: '전효빈', type: '입금', amount: 10000000 },
   { id: 'unres-1-20261125-012523', date: '2026.11.25', time: '01:25:23', channel: '모바일', recipient: '전효빈', type: '입금', amount: 10000000 },
-  { id: 'unres-1-20261125-012503-2', date: '2026.11.25', time: '01:25:03', channel: '모바일', recipient: '전효빈', type: '입금', amount: 10000000 },
-  { id: 'unres-1-20261125-012503-1', date: '2026.11.25', time: '01:25:03', channel: '모바일', recipient: '전효빈', type: '입금', amount: 10000000 },
+  { id: 'unres-1-20261125-012503', date: '2026.11.25', time: '01:25:03', channel: '모바일', recipient: '전효빈', type: '입금', amount: 10000000 },
   { id: 'unres-1-20261125-012414', date: '2026.11.25', time: '01:24:14', channel: '모바일', recipient: '전효빈', type: '입금', amount: 10000000 },
+  { id: 'unres-1-20261125-012347', date: '2026.11.25', time: '01:23:47', channel: '모바일', recipient: '전효빈', type: '입금', amount: 10000000 },
+  { id: 'unres-1-20261125-010609', date: '2026.11.25', time: '01:06:09', channel: '모바일', recipient: '전효빈', type: '입금', amount: 150000 },
   { id: 'unres-1-20261124-203711', date: '2026.11.24', time: '20:37:11', channel: '체크카드', recipient: '백남옥달인손만두', type: '출금', amount: 12000 },
   { id: 'unres-1-20261124-203611', date: '2026.11.24', time: '20:36:11', channel: '체크카드', recipient: '연백딸기모찌', type: '출금', amount: 14100 },
   { id: 'unres-1-20261124-122001', date: '2026.11.24', time: '12:20:01', channel: '모바일', recipient: '전효빈', type: '입금', amount: 50000 },
@@ -798,11 +794,6 @@ export function getAccountById(id: string): Account | undefined {
   return ACCOUNTS.find((a) => a.id === id);
 }
 
-export const UNRESTRICTED_V1_TRANSACTIONS_ACCOUNT_1: Transaction[] =
-  UNRESTRICTED_TRANSACTIONS_ACCOUNT_1.filter(
-    (tx) => !V2_SEVENTY_MILLION_TX_IDS.has(tx.id),
-  );
-
 function getStaticTransactionsByAccountId(
   accountId: string,
   mode: AppMode,
@@ -810,9 +801,6 @@ function getStaticTransactionsByAccountId(
   if (accountId === "1") {
     if (mode === "restricted") {
       return [...RESTRICTED_TRANSACTIONS_ACCOUNT_1, ...COMMON_PREVIOUS_TRANSACTIONS_1];
-    }
-    if (mode === "v1") {
-      return [...UNRESTRICTED_V1_TRANSACTIONS_ACCOUNT_1, ...COMMON_PREVIOUS_TRANSACTIONS_1];
     }
     return [...UNRESTRICTED_TRANSACTIONS_ACCOUNT_1, ...COMMON_PREVIOUS_TRANSACTIONS_1];
   }
@@ -1002,12 +990,18 @@ export function getComputedBalanceByAccountId(
 
 export function isAdminUnlocked(): boolean {
   if (typeof window === "undefined") return false;
-  return window.localStorage.getItem(ADMIN_UNLOCKED_KEY) === "true";
+  window.localStorage.removeItem(ADMIN_UNLOCKED_KEY);
+  return window.sessionStorage.getItem(ADMIN_UNLOCKED_KEY) === "true";
 }
 
 export function setAdminUnlocked(unlocked: boolean): void {
   if (typeof window === "undefined") return;
-  window.localStorage.setItem(ADMIN_UNLOCKED_KEY, unlocked ? "true" : "false");
+  window.localStorage.removeItem(ADMIN_UNLOCKED_KEY);
+  if (unlocked) {
+    window.sessionStorage.setItem(ADMIN_UNLOCKED_KEY, "true");
+  } else {
+    window.sessionStorage.removeItem(ADMIN_UNLOCKED_KEY);
+  }
 }
 
 const APP_MODE_EVENT = "banktest-mode-change";
@@ -1026,21 +1020,30 @@ function writeCookie(name: string, value: string): void {
 
 /**
  * 앱 버전 / 모드 조회
- * - 최초 미설정 시 기본값: "v1" (7천만원 미반영, 48시간 고액출금정지 팝업 미표출)
- * - 설정에서 버전을 선택하면 localStorage + 쿠키에 저장되어 이후 기본 버전으로 유지
- * - "v2": 7천만원 반영, 48시간 고액출금정지(FDS 경고) 팝업 표출
+ * - 최초 미설정 시 기본값: "v1" (정상 이체 가능 기본 버전)
+ * - 설정에서 모드를 선택하면 localStorage + 쿠키에 저장되어 이후 기본 모드로 유지
  * - "restricted": 지급정지 버전 (사고신고 계좌 팝업 표출)
  */
 export function getAppMode(): AppMode {
   if (typeof window === "undefined") return "v1";
   const stored = window.localStorage.getItem(APP_MODE_KEY);
-  if (stored === "v1" || stored === "v2" || stored === "restricted") {
+  if (stored === "v1" || stored === "restricted") {
     return stored;
   }
+  if (stored === "v2") {
+    window.localStorage.setItem(APP_MODE_KEY, "v1");
+    writeCookie(APP_MODE_KEY, "v1");
+    return "v1";
+  }
   const fromCookie = readCookie(APP_MODE_KEY);
-  if (fromCookie === "v1" || fromCookie === "v2" || fromCookie === "restricted") {
+  if (fromCookie === "v1" || fromCookie === "restricted") {
     window.localStorage.setItem(APP_MODE_KEY, fromCookie);
     return fromCookie;
+  }
+  if (fromCookie === "v2") {
+    window.localStorage.setItem(APP_MODE_KEY, "v1");
+    writeCookie(APP_MODE_KEY, "v1");
+    return "v1";
   }
   return "v1";
 }
@@ -1073,11 +1076,6 @@ export function subscribeAppModeChange(callback: () => void): () => void {
     window.removeEventListener("storage", onStorage);
     window.removeEventListener("pageshow", onPageShow);
   };
-}
-
-/** 48시간 고액출금정지(FDS 경고) 팝업 활성화 여부 (버전 2에서만 활성화) */
-export function isFdsWarningEnabled(): boolean {
-  return getAppMode() === "v2";
 }
 
 /** true인 경우 지급정지 버전 (거래 불가 모드) */

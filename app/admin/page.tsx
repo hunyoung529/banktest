@@ -184,7 +184,7 @@ export default function AdminPage() {
         <div className="flex items-center justify-between">
           <div className="text-base font-semibold text-text-primary">거래내역 관리</div>
           <div className="flex items-center gap-3">
-            <Link href="/menu" className="text-sm font-semibold text-brand">
+            <Link href="/menu" className="text-sm font-semibold text-brand" onClick={() => setAdminUnlocked(false)}>
               전체메뉴
             </Link>
             <button type="button" className="text-sm font-semibold text-text-secondary" onClick={handleCloseAdmin}>
@@ -202,31 +202,21 @@ export default function AdminPage() {
               style={appMode === 'v1' ? { backgroundColor: 'rgb(25,118,243)', color: 'white' } : undefined}
               onClick={() => handleSelectMode('v1')}
             >
-              {appMode === 'v1' ? '버전 1 (기본 적용중)' : '버전 1'}
+              {appMode === 'v1' ? '버전 1 (기본 적용중)' : '버전 1 (기본)'}
             </Button>
             <Button
               type="button"
-              variant={appMode === 'v2' ? 'default' : 'outline'}
+              variant={appMode === 'restricted' ? 'default' : 'outline'}
               className="h-10 text-xs font-semibold rounded-lg"
-              style={appMode === 'v2' ? { backgroundColor: 'rgb(25,118,243)', color: 'white' } : undefined}
-              onClick={() => handleSelectMode('v2')}
+              style={appMode === 'restricted' ? { backgroundColor: 'rgb(225, 29, 72)', color: 'white' } : undefined}
+              onClick={() => handleSelectMode('restricted')}
             >
-              {appMode === 'v2' ? '버전 2 (기본 적용중)' : '버전 2'}
+              {appMode === 'restricted' ? '지급정지 버전 (적용중)' : '지급정지 버전'}
             </Button>
           </div>
-          <Button
-            type="button"
-            variant={appMode === 'restricted' ? 'default' : 'outline'}
-            className="mt-2 w-full h-9 text-xs font-semibold rounded-lg"
-            style={appMode === 'restricted' ? { backgroundColor: 'rgb(225, 29, 72)', color: 'white' } : undefined}
-            onClick={() => handleSelectMode('restricted')}
-          >
-            {appMode === 'restricted' ? '지급정지 버전 (기본 적용중)' : '지급정지 버전'}
-          </Button>
           <div className="mt-1.5 text-[11px] text-text-muted text-center">
-            {appMode === 'v1' && '현재 기본: [버전 1 · 7천만원 / 48시간 정지 미적용]'}
-            {appMode === 'v2' && '현재 기본: [버전 2 · 7천만원 / 48시간 고액출금정지 적용]'}
-            {appMode === 'restricted' && '현재 기본: [지급정지 버전 · 사고신고 계좌 팝업 표출]'}
+            {appMode === 'v1' && '현재: [버전 1 · 정상 이체 가능 (기본)]'}
+            {appMode === 'restricted' && '현재: [지급정지 버전 · 사고신고 계좌 팝업 표출]'}
           </div>
         </div>
 
