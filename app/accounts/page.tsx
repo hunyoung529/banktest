@@ -1,11 +1,11 @@
 'use client';
 
 import { useEffect, useState, useMemo } from 'react';
-import { useRouter } from 'next/navigation';
 import { formatCurrency } from '@/lib/format';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { RestrictedModal } from '@/components/restricted-modal';
+import { TransferBlockedModal } from '@/components/transfer-blocked-modal';
 import Link from 'next/link';
 import Image from 'next/image';
 import { ChevronLeft, MessageCircle, Mic, Home, Copy, RefreshCw, MoreVertical, PieChart, ShoppingBag, Gift, ChevronRight, Menu } from 'lucide-react';
@@ -14,10 +14,10 @@ import { ACCOUNTS, getComputedBalanceByAccountId, isRestrictedMode, subscribeApp
 type TopTab = '계좌' | '카드' | '머니포인트';
 
 export default function AccountsPage() {
-  const router = useRouter();
   const [topTab, setTopTab] = useState<TopTab>('계좌');
   const [accountFilter, setAccountFilter] = useState<AccountType>('입출금');
   const [restrictedModalOpen, setRestrictedModalOpen] = useState(false);
+  const [transferBlockedModalOpen, setTransferBlockedModalOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
   const [refreshTick, setRefreshTick] = useState(0);
 
@@ -31,7 +31,7 @@ export default function AccountsPage() {
       setRestrictedModalOpen(true);
       return;
     }
-    router.push('/transfer');
+    setTransferBlockedModalOpen(true);
   };
 
   const filteredAccounts = useMemo(() => {
@@ -451,6 +451,8 @@ export default function AccountsPage() {
       </nav>
       {/* Restricted Modal */}
       <RestrictedModal open={restrictedModalOpen} onOpenChange={setRestrictedModalOpen} />
+      {/* Transfer Blocked Modal */}
+      <TransferBlockedModal open={transferBlockedModalOpen} onOpenChange={setTransferBlockedModalOpen} />
     </div>
   );
 }

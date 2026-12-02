@@ -4,17 +4,17 @@ import { formatCurrency } from '@/lib/format';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { ChevronLeft, MessageCircle, BarChart3, Home, ChevronDown, PieChart, ShoppingBag, Gift, Menu, Search, Check, X, Pencil, MessageSquare, Mail, Copy, Smile } from 'lucide-react';
-import { useParams, useRouter } from 'next/navigation';
+import { useParams } from 'next/navigation';
 import { getAccountById, getComputedBalanceByAccountId, getTransactionsByAccountId, isAdminUnlocked, isRestrictedMode, setTransactionsOverrideByAccountId, subscribeAppModeChange, type Transaction } from '@/lib/account-data';
 import { useEffect, useMemo, useState } from 'react';
 import Image from 'next/image';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { RestrictedModal } from '@/components/restricted-modal';
+import { TransferBlockedModal } from '@/components/transfer-blocked-modal';
 
 export default function TransactionsPage() {
   const params = useParams();
-  const router = useRouter();
   const accountId = typeof params.id === 'string' ? params.id : params.id?.[0];
 
   const account = useMemo(() => (accountId ? getAccountById(accountId) : undefined), [accountId]);
@@ -26,6 +26,7 @@ export default function TransactionsPage() {
   const [filterType, setFilterType] = useState<'전체' | '입금' | '출금'>('전체');
   const [filterOpen, setFilterOpen] = useState(false);
   const [restrictedModalOpen, setRestrictedModalOpen] = useState(false);
+  const [transferBlockedModalOpen, setTransferBlockedModalOpen] = useState(false);
 
   const [selectedTx, setSelectedTx] = useState<Transaction | null>(null);
   const [memoValue, setMemoValue] = useState<string>('');
@@ -36,7 +37,7 @@ export default function TransactionsPage() {
       setRestrictedModalOpen(true);
       return;
     }
-    router.push('/transfer');
+    setTransferBlockedModalOpen(true);
   };
 
   const txBalances = useMemo(() => {
@@ -725,6 +726,8 @@ export default function TransactionsPage() {
 
       {/* Restricted Modal */}
       <RestrictedModal open={restrictedModalOpen} onOpenChange={setRestrictedModalOpen} />
+      {/* Transfer Blocked Modal */}
+      <TransferBlockedModal open={transferBlockedModalOpen} onOpenChange={setTransferBlockedModalOpen} />
     </div>
   );
 }

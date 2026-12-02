@@ -8,6 +8,7 @@ import { Home, PieChart, ShoppingBag, Gift, Search, Menu } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { RestrictedModal } from '@/components/restricted-modal';
+import { TransferBlockedModal } from '@/components/transfer-blocked-modal';
 import {
   getAppMode,
   isRestrictedMode,
@@ -26,6 +27,7 @@ export default function MenuPage() {
   const [passwordError, setPasswordError] = useState(false);
   const [unlocked, setUnlocked] = useState(false);
   const [restrictedModalOpen, setRestrictedModalOpen] = useState(false);
+  const [transferBlockedModalOpen, setTransferBlockedModalOpen] = useState(false);
   const [appMode, setAppModeState] = useState<AppMode>('v1');
   const ideaTapCountRef = useRef(0);
   const ideaTapTimerRef = useRef<number | null>(null);
@@ -58,7 +60,7 @@ export default function MenuPage() {
     if (isRestrictedMode()) {
       setRestrictedModalOpen(true);
     } else {
-      router.push('/transfer');
+      setTransferBlockedModalOpen(true);
     }
   };
 
@@ -379,6 +381,8 @@ export default function MenuPage() {
 
       {/* Restricted Modal */}
       <RestrictedModal open={restrictedModalOpen} onOpenChange={setRestrictedModalOpen} />
+      {/* Transfer Blocked Modal */}
+      <TransferBlockedModal open={transferBlockedModalOpen} onOpenChange={setTransferBlockedModalOpen} />
     </div>
   );
 }

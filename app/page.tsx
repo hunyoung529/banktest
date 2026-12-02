@@ -1,13 +1,13 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
 import { usePromo } from '@/state/usePromo';
 import { formatCurrency } from '@/lib/format';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { RestrictedModal } from '@/components/restricted-modal';
+import { TransferBlockedModal } from '@/components/transfer-blocked-modal';
 import Link from 'next/link';
 import Image from 'next/image';
 import {
@@ -24,10 +24,10 @@ import {
 import { getComputedBalanceByAccountId, isRestrictedMode, subscribeAppModeChange } from '@/lib/account-data';
 
 export default function Home() {
-  const router = useRouter();
   const { open, setOpen, never, setNever } = usePromo();
   const [loading, setLoading] = useState(false);
   const [restrictedModalOpen, setRestrictedModalOpen] = useState(false);
+  const [transferBlockedModalOpen, setTransferBlockedModalOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
   const [mainBalance, setMainBalance] = useState<number>(0);
 
@@ -45,7 +45,7 @@ export default function Home() {
     if (isRestrictedMode()) {
       setRestrictedModalOpen(true);
     } else {
-      router.push('/transfer');
+      setTransferBlockedModalOpen(true);
     }
   };
 
@@ -316,6 +316,8 @@ export default function Home() {
       )}
       {/* Restricted Modal */}
       <RestrictedModal open={restrictedModalOpen} onOpenChange={setRestrictedModalOpen} />
+      {/* Transfer Blocked Modal */}
+      <TransferBlockedModal open={transferBlockedModalOpen} onOpenChange={setTransferBlockedModalOpen} />
     </div>
   );
 }

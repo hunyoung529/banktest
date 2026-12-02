@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { ChevronLeft, MessageSquare, Mic, Home, ChevronDown, Check, Send, Lock } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { RestrictedModal } from '@/components/restricted-modal';
+import { TransferBlockedModal } from '@/components/transfer-blocked-modal';
 import { 
   getComputedBalanceByAccountId, 
   getTransactionsByAccountId, 
@@ -44,11 +45,14 @@ export default function TransferPage() {
   const [selectedBank, setSelectedBank] = useState('');
   const [bankModalOpen, setBankModalOpen] = useState(false);
   const [restrictedOpen, setRestrictedOpen] = useState(false);
+  const [transferBlockedOpen, setTransferBlockedOpen] = useState(false);
 
   useEffect(() => {
     const refresh = () => {
       if (isRestrictedMode()) {
         setRestrictedOpen(true);
+      } else {
+        setTransferBlockedOpen(true);
       }
       setBalance(getComputedBalanceByAccountId('1'));
     };
@@ -676,6 +680,14 @@ export default function TransferPage() {
           setRestrictedOpen(open);
           if (!open) router.push('/');
         }} 
+      />
+      {/* Transfer Blocked Modal */}
+      <TransferBlockedModal
+        open={transferBlockedOpen}
+        onOpenChange={(open) => {
+          setTransferBlockedOpen(open);
+          if (!open) router.push('/');
+        }}
       />
     </div>
   );
