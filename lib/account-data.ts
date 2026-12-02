@@ -92,6 +92,15 @@ export const ACCOUNTS: Account[] = [
     baseBalance: 0,
   },
   {
+    id: "7",
+    name: "입출금통장",
+    number: "카카오뱅크 3333-26798-2552",
+    balance: 0,
+    bank: "카카오뱅크",
+    type: "입출금",
+    baseBalance: 0,
+  },
+  {
     id: "4",
     name: "청년 주택드림 청약통장(근로소득자용)",
     number: "신한 223-108-233062",
@@ -774,6 +783,7 @@ export const TRANSACTIONS_BY_ACCOUNT: Record<string, Transaction[]> = {
       amount: 700000,
     },
   ],
+  "7": [],
 };
 
 export const RESTRICTED_TRANSACTIONS_ACCOUNT_1: Transaction[] = [

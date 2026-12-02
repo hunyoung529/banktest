@@ -287,6 +287,8 @@ export default function TransactionsPage() {
               <Image src="/icons/home/s-logo.png" alt="신한" width={40} height={40} className="object-contain" />
             ) : account.bank === 'NH투자증권' ? (
               <Image src="/icons/banks/nh.svg" alt="NH" width={40} height={40} className="object-contain" />
+            ) : account.bank === '카카오뱅크' ? (
+              <Image src="/icons/banks/kakaobank.svg" alt="카카오뱅크" width={40} height={40} className="object-contain" />
             ) : (
               <span className="text-xs font-bold text-text-secondary">{account.bank}</span>
             )}

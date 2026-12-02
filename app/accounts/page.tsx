@@ -238,6 +238,14 @@ export default function AccountsPage() {
                                 height={40}
                                 className="object-contain"
                               />
+                            ) : account.bank === '카카오뱅크' ? (
+                              <Image
+                                src="/icons/banks/kakaobank.svg"
+                                alt="카카오뱅크"
+                                width={40}
+                                height={40}
+                                className="object-contain"
+                              />
                             ) : (
                               <span className="text-xs font-bold text-text-secondary">{account.bank}</span>
                             )}
