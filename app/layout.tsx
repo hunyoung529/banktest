@@ -10,9 +10,12 @@ const notoSansKR = Noto_Sans_KR({
 });
 
 export const metadata: Metadata = {
-  title: "신한 쏠(SOL) - 신한은행",
+  title: "신한 슈퍼 SOL",
   description: "신한은행 모바일 뱅킹",
   manifest: "/manifest.json",
+  appleWebApp: {
+    title: "신한 슈퍼 SOL",
+  },
   icons: {
     icon: "/bank-icon.png",
     apple: "/bank-icon.png",

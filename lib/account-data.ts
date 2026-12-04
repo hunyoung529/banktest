@@ -127,6 +127,8 @@ export const ACCOUNTS: Account[] = [
 ];
 
 export const UNRESTRICTED_TRANSACTIONS_ACCOUNT_1: Transaction[] = [
+  { id: 'unres-1-20261204-161511', date: '2026.12.04', time: '16:15:11', channel: '체크카드', recipient: '우리주차장', type: '출금', amount: 1000 },
+  { id: 'unres-1-20261204-092011', date: '2026.12.04', time: '09:20:11', channel: '체크카드', recipient: '카페 화곡동', type: '출금', amount: 6000 },
   { id: 'unres-1-20261202-153558', date: '2026.12.02', time: '15:35:58', channel: 'PB 타행이체', recipient: 'Seo DongYe', type: '입금', amount: 95688000 },
   { id: 'unres-1-20261202-100939', date: '2026.12.02', time: '10:09:39', channel: '모바일', recipient: '전효빈', type: '출금', amount: 70000000 },
   { id: 'unres-1-20261201-160505', date: '2026.12.01', time: '16:05:05', channel: '펌뱅킹 이체', recipient: '잇존어패럴', type: '출금', amount: 55300 },

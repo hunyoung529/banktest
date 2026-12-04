@@ -307,12 +307,12 @@ export default function AccountsPage() {
         <div className="px-3 py-10 bg-white">
           <div className="text-center">
             <h2 className="text-xl font-semibold text-text-primary leading-snug">
-              신한 SOL뱅크 안에 모든 카드가
+              신한 슈퍼 SOL 안에 모든 카드가
             </h2>
             <p className="mt-3 text-sm text-text-secondary leading-relaxed">
               어디에 얼마나 썼는지
               <br />
-              신한 SOL뱅크에서 한 번에 관리해요.
+              신한 슈퍼 SOL에서 한 번에 관리해요.
             </p>
 
             <div className="mt-10 flex justify-center">
