@@ -9,6 +9,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { Input } from '@/components/ui/input';
 import { RestrictedModal } from '@/components/restricted-modal';
 import { TransferBlockedModal } from '@/components/transfer-blocked-modal';
+import { SearchOverlay } from '@/components/search-overlay';
 import {
   getAppMode,
   isRestrictedMode,
@@ -28,6 +29,7 @@ export default function MenuPage() {
   const [unlocked, setUnlocked] = useState(false);
   const [restrictedModalOpen, setRestrictedModalOpen] = useState(false);
   const [transferBlockedModalOpen, setTransferBlockedModalOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
   const [appMode, setAppModeState] = useState<AppMode>('v1');
   const ideaTapCountRef = useRef(0);
   const ideaTapTimerRef = useRef<number | null>(null);
@@ -178,10 +180,17 @@ export default function MenuPage() {
           </Button>
         </div>
 
-        <div className="mt-5 bg-white rounded-2xl border border-[rgb(153,161,173)] px-4 py-3 flex items-center gap-2">
+        <button
+          type="button"
+          onClick={() => {
+            resetIdeaTapCount();
+            setSearchOpen(true);
+          }}
+          className="mt-5 w-full bg-white rounded-2xl border border-[rgb(153,161,173)] px-4 py-3 flex items-center gap-2 text-left cursor-pointer"
+        >
           <span className="text-sm text-text-secondary flex-1">상품, 메뉴, 혜택 등을 검색해보세요.</span>
           <Search className="w-5 h-5 text-text-secondary" />
-        </div>
+        </button>
       </div>
 
       <div className="px-4 py-4">
@@ -383,6 +392,8 @@ export default function MenuPage() {
       <RestrictedModal open={restrictedModalOpen} onOpenChange={setRestrictedModalOpen} />
       {/* Transfer Blocked Modal */}
       <TransferBlockedModal open={transferBlockedModalOpen} onOpenChange={setTransferBlockedModalOpen} />
+      {/* Search Overlay */}
+      <SearchOverlay open={searchOpen} onOpenChange={setSearchOpen} />
     </div>
   );
 }

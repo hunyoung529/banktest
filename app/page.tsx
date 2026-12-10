@@ -8,6 +8,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { RestrictedModal } from '@/components/restricted-modal';
 import { TransferBlockedModal } from '@/components/transfer-blocked-modal';
+import { SearchOverlay } from '@/components/search-overlay';
 import Link from 'next/link';
 import Image from 'next/image';
 import {
@@ -23,11 +24,14 @@ import {
 } from 'lucide-react';
 import { getComputedBalanceByAccountId, isRestrictedMode, subscribeAppModeChange } from '@/lib/account-data';
 
+type ViewState = 'idle' | 'loading' | 'error';
+
 export default function Home() {
   const { open, setOpen, never, setNever } = usePromo();
-  const [loading, setLoading] = useState(false);
+  const [view, setView] = useState<ViewState>('idle');
   const [restrictedModalOpen, setRestrictedModalOpen] = useState(false);
   const [transferBlockedModalOpen, setTransferBlockedModalOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
   const [mainBalance, setMainBalance] = useState<number>(0);
 
@@ -51,12 +55,38 @@ export default function Home() {
 
   const handleUnavailableAction = (e?: React.MouseEvent) => {
     if (e) e.preventDefault();
-    setLoading(true);
-    setTimeout(() => {
-      setLoading(false);
-      alert('연결이 원할하지않습니다. 잠시 후 다시 시도해주세요');
-    }, 3000);
+    setView('loading');
+    window.setTimeout(() => {
+      setView('error');
+    }, 900);
   };
+
+  if (view === 'loading') {
+    return (
+      <div className="min-h-screen max-w-[430px] mx-auto bg-white flex items-center justify-center">
+        <div
+          className="w-14 h-14 rounded-full border-4 border-gray-200 border-t-gray-500 animate-spin"
+          aria-label="로딩"
+        />
+      </div>
+    );
+  }
+
+  if (view === 'error') {
+    return (
+      <div className="min-h-screen max-w-[430px] mx-auto bg-white flex flex-col items-center justify-center px-6">
+        <p className="text-base font-medium text-text-primary text-center">서비스 연결이 불안정합니다.</p>
+        <p className="mt-2 text-base font-medium text-text-primary text-center">인터넷 연결을 확인해주세요.</p>
+        <Button
+          className="mt-8 w-full h-12 rounded-xl text-sm font-semibold cursor-pointer"
+          style={{ backgroundColor: 'rgb(25,118,243)', color: 'rgb(255,255,255)' }}
+          onClick={() => setView('idle')}
+        >
+          확인
+        </Button>
+      </div>
+    );
+  }
 
   return (
     <div
@@ -72,12 +102,16 @@ export default function Home() {
           <span className="text-base font-semibold text-text-primary">정훈영님</span>
         </div>
         <div className="flex items-center gap-3">
-          <div className="flex flex-col items-center gap-0.5">
-            <Button variant="ghost" size="icon" className="rounded-full w-9 h-9 text-text-secondary p-0">
+          <button
+            type="button"
+            onClick={() => setSearchOpen(true)}
+            className="flex flex-col items-center gap-0.5 cursor-pointer"
+          >
+            <span className="inline-flex items-center justify-center rounded-full w-9 h-9 text-text-secondary hover:bg-accent transition-colors">
               <Image src="/icons/home/search.png" alt="검색" width={24} height={24} className="object-contain" />
-            </Button>
+            </span>
             <span className="text-xs text-text-secondary">검색</span>
-          </div>
+          </button>
           <div className="flex flex-col items-center gap-0.5">
             <Button variant="ghost" size="icon" className="rounded-full w-9 h-9 text-text-secondary">
               <MessageSquare className="w-5 h-5" />
@@ -217,15 +251,14 @@ export default function Home() {
           </div>
           <span className="text-xs text-text-primary font-medium">신한인증서</span>
         </Card>
-        <Card 
-          onClick={() => handleUnavailableAction()}
-          className="p-3 flex flex-col items-center justify-center text-center shadow-card h-24 bg-white cursor-pointer hover:opacity-95 transition border border-gray-100"
-        >
-          <div className="w-10 h-10 flex items-center justify-center mb-1">
-            <Image src="/icons/home/lock-shield.png" alt="" width={32} height={32} className="object-contain" />
-          </div>
-          <span className="text-xs text-text-primary font-medium">보안서비스</span>
-        </Card>
+        <Link href="/security" className="block">
+          <Card className="p-3 flex flex-col items-center justify-center text-center shadow-card h-24 bg-white hover:opacity-95 transition border border-gray-100">
+            <div className="w-10 h-10 flex items-center justify-center mb-1">
+              <Image src="/icons/home/lock-shield.png" alt="" width={32} height={32} className="object-contain" />
+            </div>
+            <span className="text-xs text-text-primary font-medium">보안서비스</span>
+          </Card>
+        </Link>
         <Card 
           onClick={() => handleUnavailableAction()}
           className="p-3 flex flex-col items-center justify-center text-center shadow-card h-24 bg-white cursor-pointer hover:opacity-95 transition border border-gray-100"
@@ -308,16 +341,12 @@ export default function Home() {
         </div>
       </nav>
 
-      {/* Spinner Loading Overlay */}
-      {loading && (
-        <div className="fixed inset-0 bg-black/35 z-50 flex items-center justify-center">
-          <div className="w-14 h-14 rounded-full border-4 border-gray-200 border-t-brand animate-spin" style={{ borderTopColor: 'rgb(25,118,243)' }} />
-        </div>
-      )}
       {/* Restricted Modal */}
       <RestrictedModal open={restrictedModalOpen} onOpenChange={setRestrictedModalOpen} />
       {/* Transfer Blocked Modal */}
       <TransferBlockedModal open={transferBlockedModalOpen} onOpenChange={setTransferBlockedModalOpen} />
+      {/* Search Overlay */}
+      <SearchOverlay open={searchOpen} onOpenChange={setSearchOpen} />
     </div>
   );
 }
