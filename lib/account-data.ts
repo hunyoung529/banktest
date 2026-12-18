@@ -127,6 +127,10 @@ export const ACCOUNTS: Account[] = [
 ];
 
 export const UNRESTRICTED_TRANSACTIONS_ACCOUNT_1: Transaction[] = [
+  { id: 'unres-1-20261218-133358', date: '2026.12.18', time: '13:33:58', channel: '체크카드', recipient: '동네축산', type: '출금', amount: 30700 },
+  { id: 'unres-1-20261218-132352', date: '2026.12.18', time: '13:23:52', channel: '체크카드', recipient: '(주)아성다이소', type: '출금', amount: 3000 },
+  { id: 'unres-1-20261218-125929', date: '2026.12.18', time: '12:59:29', channel: '체크카드', recipient: '삼성편한내과', type: '출금', amount: 109300 },
+  { id: 'unres-1-20261218-113909', date: '2026.12.18', time: '11:39:09', channel: '모바일', recipient: '전효빈', type: '입금', amount: 150000 },
   { id: 'unres-1-20261216-145001', date: '2026.12.16', time: '14:50:01', channel: '체크카드', recipient: '아메리칸트레일러', type: '출금', amount: 14500 },
   { id: 'unres-1-20261215-113621', date: '2026.12.15', time: '11:36:21', channel: '모바일', recipient: '한국주택공사', type: '출금', amount: 212380 },
   { id: 'unres-1-20261215-113611', date: '2026.12.15', time: '11:36:11', channel: '모바일', recipient: 'SKT', type: '출금', amount: 78000 },
